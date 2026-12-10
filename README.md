@@ -14,7 +14,7 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 
 ## Progress
 
-- [x] Topology: 80 devices placed and named, serial modules added, 92 cables connected (Omar)
+- [x] Topology: 82 devices placed and named, serial modules added, 95 cables connected (Omar)
 - [ ] Device configs (routers, switches, firewall)
 - [ ] Server services (DHCP, DNS, web, mail, FTP, AAA)
 - [ ] Tests and screenshots
@@ -42,6 +42,8 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 - **Top row:** the 5 branches, each in its own box (router at the bottom of the box, 3 switches in a triangle, PCs and printer).
 - **Middle:** R-CAIRO (WAN hub), CORE-1 and CORE-2, and the firewall. The Internet part (simulated ISP + remote laptop) is in the box on the right.
 - **Bottom row:** Cairo HQ in three boxes: Main building (Floors 1-3), Data center (servers), Administration building.
+- **Administration building:** 3 access switches (CAI-ADM1, CAI-ADM2, CAI-ADM3). 60 staff plus growth need more ports than two 24-port switches have.
+- **PCs:** each PC stands for one department (VLAN) on its switch, so the file stays readable. The switch ports are sized for the full staff count plus 10% growth every 2 years.
 - **To see which port a cable uses:** hover the mouse over the cable end, or turn on *Options → Preferences → Always Show Port Labels in Logical Workspace*. The full list is in `CABLES.md`.
 
 ## Notes

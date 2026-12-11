@@ -11,11 +11,12 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 | `ABC_Network.pkt` | The **one master** Packet Tracer file. Only one copy, always this name. |
 | `CABLES.md` | Every cable and the exact port at each end. Use these port names in your configs. |
 | `configs/` | One `.txt` file per device with its commands, e.g. `configs/R-CAIRO.txt`. Backup of the configs. |
+| `Readme2.txt` | Mohamed's notes on the configs done so far and what is left. |
 
 ## Progress
 
-- [x] Topology: 82 devices placed and named, serial modules added, 95 cables connected (Omar)
-- [ ] Device configs (routers, switches, firewall)
+- [x] Topology: 226 devices placed and named, serial modules added, 239 cables connected (Omar)
+- [ ] Device configs (routers, switches, firewall): in progress (Mohamed: Alexandria, Cairo cores, Floors 1-2, data center). See `Readme2.txt`
 - [ ] Server services (DHCP, DNS, web, mail, FTP, AAA)
 - [ ] Tests and screenshots
 - [ ] Final report (written in Google Docs, not here)
@@ -24,7 +25,7 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 
 1. **One person works on `ABC_Network.pkt` at a time.** A `.pkt` file can't be merged. Say "I have the file" in the group before you start and "done" after you upload it.
 2. **Download the latest version right before you start.**
-3. **Upload it with the same name** (`ABC_Network.pkt`). Don't rename it or add a second copy. GitHub keeps every old version, so we can go back if something breaks.
+3. **Upload it with the same name** (`ABC_Network.pkt`). Upload the `.pkt` itself, not a zip. Don't rename it or add a second copy. GitHub keeps every old version, so we can go back if something breaks.
 4. **Write a clear message** with every upload, e.g. "Added Cairo switch configs".
 5. **Everyone uses Packet Tracer 9.0.1.** A file saved in a newer version won't open in an older one.
 6. **Don't move a cable or port** without telling the group. The configs depend on them (see `CABLES.md`).
@@ -39,11 +40,12 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 
 ## How the file is laid out
 
-- **Top row:** the 5 branches, each in its own box (router at the bottom of the box, 3 switches in a triangle, PCs and printer).
-- **Middle:** R-CAIRO (WAN hub), CORE-1 and CORE-2, and the firewall. The Internet part (simulated ISP + remote laptop) is in the box on the right.
-- **Bottom row:** Cairo HQ in three boxes: Main building (Floors 1-3), Data center (servers), Administration building.
-- **Administration building:** 3 access switches (CAI-ADM1, CAI-ADM2, CAI-ADM3). 60 staff plus growth need more ports than two 24-port switches have.
-- **PCs:** each PC stands for one department (VLAN) on its switch, so the file stays readable. The switch ports are sized for the full staff count plus 10% growth every 2 years.
+- **Top row:** the 5 branches, each in its own box (router at the bottom, 3 switches in a triangle, PCs and printer above).
+- **Middle:** the data center (Server LAN, Floor 1) on the left, R-CAIRO (WAN hub) + CORE-1/CORE-2 + firewall in the centre, the simulated Internet on the right.
+- **Bottom left:** Cairo main building, one switch per floor (CAI-F1, CAI-F2, CAI-F3). Only **R&D + Sales** sit here, as the brief says.
+- **Bottom right:** Cairo administration building, 3 switches (CAI-ADM1, CAI-ADM2, CAI-ADM3): **Customer Support 30, Engineering 20, Accounting 10** + the video-conference unit.
+- **PCs:** Cairo (110) and Alexandria (48) have one PC per employee, numbered per department (e.g. `CAI-ADM-ENG-PC7`). The exact switch port of every PC is in `CABLES.md`. Tanta, Mansoura, Helwan and Luxor still have one PC per department until Dr. Dina confirms which way she wants it.
+- **IT-ADMIN** (CAI-F1 Fa0/22) is the management PC for SSH and the ACL tests.
 - **To see which port a cable uses:** hover the mouse over the cable end, or turn on *Options → Preferences → Always Show Port Labels in Logical Workspace*. The full list is in `CABLES.md`.
 
 ## Notes

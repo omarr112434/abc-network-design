@@ -1,0 +1,1295 @@
+ABC ASSOCIATES - CONFIGS FOR THE REMAINING WORK
+Fits the current file (Dec 12): Mohamed's 192.168.x plan, ports as cabled in ABC_Network.pkt.
+
+HOW TO USE
+- Router/switch: click it > CLI tab > press Enter > paste one device block (Ctrl+V or right-click > Paste).
+  Look for "%" error lines after pasting. If you see one, paste that part again or type it.
+- Lines starting with ! are comments. Paste them too, the device ignores them.
+- PCs, printers and servers are set in their Desktop / Config / Services tabs (steps are written out).
+- Order: 1 fixes > 2 admin building > 3 branches > 4 servers > 5 firewall > 6 SSH + ACLs > 7 tests.
+  ACLs go near the end so they don't block you while you are still testing.
+- One password everywhere: Admin@12345  (login user: admin). If you want another one, replace it in this file.
+  CAI-F3 already has a password from Mohamed: paste the SSH block on it too so it matches.
+- One person on ABC_Network.pkt at a time. Upload it to GitHub with the same name when done.
+
+IP PLAN (3rd octet = VLAN + site number: Alex +0, Tanta +1, Mansoura +2, Helwan +3, Luxor +4, Cairo +100)
+  Gateway is always .1 on the router.  Servers stay 192.168.70.0/24.  Management VLAN 99: Alex .99, Cairo .199, branches 100-103.
+  VLAN 60 VIDEO is new (Cairo only, for the video-conference unit) = 192.168.160.0/24, same VLAN number as the proposal.
+  Tanta    : R&D 192.168.11.0, CUSTOMER_SUPPORT 192.168.21.0, SALES_MARKETING 192.168.31.0, PRINTERS 192.168.81.0, MGMT 192.168.100.0
+             WAN 10.0.0.4/30: R-CAIRO Serial0/0/1 = 10.0.0.5, R-TANTA Serial0/0/0 = 10.0.0.6
+  Mansoura : R&D 192.168.12.0, SALES_MARKETING 192.168.32.0, ENGINEERING 192.168.42.0, ACCOUNTING 192.168.52.0, PRINTERS 192.168.82.0, MGMT 192.168.101.0
+             WAN 10.0.0.8/30: R-CAIRO Serial0/1/0 = 10.0.0.9, R-MANSOURA Serial0/0/0 = 10.0.0.10
+  Helwan   : R&D 192.168.13.0, SALES_MARKETING 192.168.33.0, ENGINEERING 192.168.43.0, ACCOUNTING 192.168.53.0, PRINTERS 192.168.83.0, MGMT 192.168.102.0
+             WAN 10.0.0.12/30: R-CAIRO Serial0/1/1 = 10.0.0.13, R-HELWAN Serial0/0/0 = 10.0.0.14
+  Luxor    : R&D 192.168.14.0, SALES_MARKETING 192.168.34.0, ENGINEERING 192.168.44.0, ACCOUNTING 192.168.54.0, PRINTERS 192.168.84.0, MGMT 192.168.103.0
+             WAN 10.0.0.16/30: R-CAIRO Serial0/2/0 = 10.0.0.17, R-LUXOR Serial0/0/0 = 10.0.0.18
+
+========================================================================
+PART 1 - FIXES IN THE PART THAT IS ALREADY DONE
+========================================================================
+
+------------------------------------------------------------------------
+R-CAIRO
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R-CAIRO
+! Alexandria printers + management were missing
+ip route 192.168.80.0 255.255.255.0 10.0.0.2
+ip route 192.168.99.0 255.255.255.0 10.0.0.2
+end
+write memory
+
+------------------------------------------------------------------------
+R-ALEX
+------------------------------------------------------------------------
+enable
+configure terminal
+! It only had a route to the servers. Send everything else to Cairo too:
+ip route 0.0.0.0 0.0.0.0 10.0.0.1
+end
+write memory
+
+------------------------------------------------------------------------
+CORE-1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CORE-1
+end
+write memory
+
+------------------------------------------------------------------------
+CORE-2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CORE-2
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-F1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-F1
+! IT-ADMIN port goes to the management VLAN
+interface fa0/22
+ switchport access vlan 99
+exit
+! old Support ports, nothing is plugged in any more
+interface range fa0/18 - 21 , fa0/24
+ shutdown
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-F2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-F2
+interface range fa0/18 - 22 , fa0/24
+ shutdown
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-F3
+------------------------------------------------------------------------
+enable
+configure terminal
+ip default-gateway 192.168.199.1
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-DC (name + management IP)
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-DC
+vlan 99
+ name MANAGEMENT
+exit
+interface vlan 99
+ ip address 192.168.199.12 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.199.1
+end
+write memory
+
+------------------------------------------------------------------------
+Clicks (no CLI)
+------------------------------------------------------------------------
+- IT-ADMIN: Desktop > IP Configuration > Static: 192.168.199.50 / 255.255.255.0, gateway 192.168.199.1, DNS 192.168.70.11
+- CAI-F3 PCs (16): Desktop > IP Configuration > DHCP
+- CAI-F3-PRINTER: Config > FastEthernet0: 192.168.180.12 / 255.255.255.0, Settings > gateway 192.168.180.1
+- DHCP-SRV > Services > DHCP > pool CAIRO_ACCOUNTING: set Maximum Number of Users = 100 > Save (it was ending on .255, the broadcast)
+- FILE-SRV > Services > FTP: remove the default user cisco / cisco
+
+========================================================================
+PART 2 - CAIRO ADMINISTRATION BUILDING (CAI-ADM1, CAI-ADM2, CAI-ADM3)
+========================================================================
+
+------------------------------------------------------------------------
+CORE-1
+------------------------------------------------------------------------
+enable
+configure terminal
+vlan 60
+ name VIDEO
+exit
+! trunks to Floor 1, Floor 3 and the 3 admin switches (they are on "auto" now, a new switch would not trunk)
+interface range fa0/3 , fa0/5 , fa0/7 - 9
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+exit
+spanning-tree vlan 60 priority 24576
+end
+write memory
+
+------------------------------------------------------------------------
+CORE-2
+------------------------------------------------------------------------
+enable
+configure terminal
+vlan 60
+ name VIDEO
+exit
+! trunks to Floor 1, Floor 3 and the 3 admin switches (they are on "auto" now, a new switch would not trunk)
+interface range fa0/3 , fa0/5 , fa0/7 - 9
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+exit
+spanning-tree vlan 60 priority 28672
+end
+write memory
+
+------------------------------------------------------------------------
+R-CAIRO (gateway for the video VLAN)
+------------------------------------------------------------------------
+enable
+configure terminal
+interface g0/1.60
+ encapsulation dot1Q 60
+ ip address 192.168.160.1 255.255.255.0
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-ADM1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-ADM1
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 60
+ name VIDEO
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! Customer Support PC1-20
+interface range fa0/1 - 20
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+exit
+! video-conference unit
+interface fa0/23
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+exit
+! uplinks to CORE-1 (Gi0/1) and CORE-2 (Gi0/2)
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.199.9 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.199.1
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-ADM2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-ADM2
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 60
+ name VIDEO
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! Engineering PC1-20
+interface range fa0/1 - 20
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+exit
+! printer
+interface fa0/23
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+exit
+! uplinks to CORE-1 (Gi0/1) and CORE-2 (Gi0/2)
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.199.10 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.199.1
+end
+write memory
+
+------------------------------------------------------------------------
+CAI-ADM3
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname CAI-ADM3
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 60
+ name VIDEO
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! Customer Support PC21-30
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+exit
+! Accounting PC1-10
+interface range fa0/12 - 21
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+exit
+! uplinks to CORE-1 (Gi0/1) and CORE-2 (Gi0/2)
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.199.11 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.199.1
+end
+write memory
+
+------------------------------------------------------------------------
+Clicks (no CLI)
+------------------------------------------------------------------------
+- All 60 admin PCs: Desktop > IP Configuration > DHCP (the Cairo pools already exist)
+- CAI-ADM-VC-UNIT: Static 192.168.160.10 / 255.255.255.0, gateway 192.168.160.1, DNS 192.168.70.11
+- CAI-ADM-PRINTER: 192.168.180.13 / 255.255.255.0, gateway 192.168.180.1
+
+========================================================================
+PART 3 - BRANCHES: TANTA, MANSOURA, HELWAN, LUXOR (same idea as Alexandria)
+========================================================================
+
+------------------------------------------------------------------------
+R-CAIRO (WAN links to the 4 branches + routes to their LANs)
+------------------------------------------------------------------------
+enable
+configure terminal
+interface serial0/0/1
+ description WAN to R-TANTA
+ ip address 10.0.0.5 255.255.255.252
+ clock rate 2000000
+ no shutdown
+exit
+interface serial0/1/0
+ description WAN to R-MANSOURA
+ ip address 10.0.0.9 255.255.255.252
+ clock rate 2000000
+ no shutdown
+exit
+interface serial0/1/1
+ description WAN to R-HELWAN
+ ip address 10.0.0.13 255.255.255.252
+ clock rate 2000000
+ no shutdown
+exit
+interface serial0/2/0
+ description WAN to R-LUXOR
+ ip address 10.0.0.17 255.255.255.252
+ clock rate 2000000
+ no shutdown
+exit
+! Tanta LANs
+ip route 192.168.11.0 255.255.255.0 10.0.0.6
+ip route 192.168.21.0 255.255.255.0 10.0.0.6
+ip route 192.168.31.0 255.255.255.0 10.0.0.6
+ip route 192.168.81.0 255.255.255.0 10.0.0.6
+ip route 192.168.100.0 255.255.255.0 10.0.0.6
+! Mansoura LANs
+ip route 192.168.12.0 255.255.255.0 10.0.0.10
+ip route 192.168.32.0 255.255.255.0 10.0.0.10
+ip route 192.168.42.0 255.255.255.0 10.0.0.10
+ip route 192.168.52.0 255.255.255.0 10.0.0.10
+ip route 192.168.82.0 255.255.255.0 10.0.0.10
+ip route 192.168.101.0 255.255.255.0 10.0.0.10
+! Helwan LANs
+ip route 192.168.13.0 255.255.255.0 10.0.0.14
+ip route 192.168.33.0 255.255.255.0 10.0.0.14
+ip route 192.168.43.0 255.255.255.0 10.0.0.14
+ip route 192.168.53.0 255.255.255.0 10.0.0.14
+ip route 192.168.83.0 255.255.255.0 10.0.0.14
+ip route 192.168.102.0 255.255.255.0 10.0.0.14
+! Luxor LANs
+ip route 192.168.14.0 255.255.255.0 10.0.0.18
+ip route 192.168.34.0 255.255.255.0 10.0.0.18
+ip route 192.168.44.0 255.255.255.0 10.0.0.18
+ip route 192.168.54.0 255.255.255.0 10.0.0.18
+ip route 192.168.84.0 255.255.255.0 10.0.0.18
+ip route 192.168.103.0 255.255.255.0 10.0.0.18
+end
+write memory
+
+------------------------------------------------------------------------
+R-TANTA
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R-TANTA
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.11.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.21.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.31.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.80
+ encapsulation dot1Q 80
+ ip address 192.168.81.1 255.255.255.0
+exit
+interface g0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.100.1 255.255.255.0
+exit
+interface s0/0/0
+ ip address 10.0.0.6 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.0.0.5
+end
+write memory
+
+------------------------------------------------------------------------
+TAN-SW1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname TAN-SW1
+vlan 10
+ name R&D
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 30
+ name SALES_MARKETING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! RND
+interface range fa0/1 - 8
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+exit
+! trunks: router (Fa0/24) + the other 2 switches
+interface range fa0/24 , gi0/1 - 2
+ switchport mode trunk
+exit
+! SW1 is the STP root (it sits next to the router)
+spanning-tree vlan 10,20,30,80,99 priority 4096
+interface vlan 99
+ ip address 192.168.100.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.100.1
+end
+write memory
+
+------------------------------------------------------------------------
+TAN-SW2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname TAN-SW2
+vlan 10
+ name R&D
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 30
+ name SALES_MARKETING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! SUPPORT
+interface range fa0/1 - 2
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+exit
+! printer
+interface fa0/23
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+! SW2 is the backup root
+spanning-tree vlan 10,20,30,80,99 priority 8192
+interface vlan 99
+ ip address 192.168.100.3 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.100.1
+end
+write memory
+
+------------------------------------------------------------------------
+TAN-SW3
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname TAN-SW3
+vlan 10
+ name R&D
+vlan 20
+ name CUSTOMER_SUPPORT
+vlan 30
+ name SALES_MARKETING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! SALES
+interface range fa0/1 - 2
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.100.4 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.100.1
+end
+write memory
+
+------------------------------------------------------------------------
+R-MANSOURA
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R-MANSOURA
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.12.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.32.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.42.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.52.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.80
+ encapsulation dot1Q 80
+ ip address 192.168.82.1 255.255.255.0
+exit
+interface g0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.101.1 255.255.255.0
+exit
+interface s0/0/0
+ ip address 10.0.0.10 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.0.0.9
+end
+write memory
+
+------------------------------------------------------------------------
+MAN-SW1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname MAN-SW1
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! RND
+interface range fa0/1 - 8
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+exit
+! ACCT
+interface fa0/13
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+exit
+! trunks: router (Fa0/24) + the other 2 switches
+interface range fa0/24 , gi0/1 - 2
+ switchport mode trunk
+exit
+! SW1 is the STP root (it sits next to the router)
+spanning-tree vlan 10,30,40,50,80,99 priority 4096
+interface vlan 99
+ ip address 192.168.101.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.101.1
+end
+write memory
+
+------------------------------------------------------------------------
+MAN-SW2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname MAN-SW2
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! ENG
+interface range fa0/1 - 6
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+exit
+! printer
+interface fa0/23
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+! SW2 is the backup root
+spanning-tree vlan 10,30,40,50,80,99 priority 8192
+interface vlan 99
+ ip address 192.168.101.3 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.101.1
+end
+write memory
+
+------------------------------------------------------------------------
+MAN-SW3
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname MAN-SW3
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! SALES
+interface range fa0/1 - 3
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.101.4 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.101.1
+end
+write memory
+
+------------------------------------------------------------------------
+R-HELWAN
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R-HELWAN
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.13.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.33.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.43.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.53.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.80
+ encapsulation dot1Q 80
+ ip address 192.168.83.1 255.255.255.0
+exit
+interface g0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.102.1 255.255.255.0
+exit
+interface s0/0/0
+ ip address 10.0.0.14 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.0.0.13
+end
+write memory
+
+------------------------------------------------------------------------
+HEL-SW1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname HEL-SW1
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! RND
+interface range fa0/1 - 14
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+exit
+! ACCT
+interface fa0/19
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+exit
+! trunks: router (Fa0/24) + the other 2 switches
+interface range fa0/24 , gi0/1 - 2
+ switchport mode trunk
+exit
+! SW1 is the STP root (it sits next to the router)
+spanning-tree vlan 10,30,40,50,80,99 priority 4096
+interface vlan 99
+ ip address 192.168.102.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.102.1
+end
+write memory
+
+------------------------------------------------------------------------
+HEL-SW2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname HEL-SW2
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! ENG
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+exit
+! printer
+interface fa0/23
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+! SW2 is the backup root
+spanning-tree vlan 10,30,40,50,80,99 priority 8192
+interface vlan 99
+ ip address 192.168.102.3 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.102.1
+end
+write memory
+
+------------------------------------------------------------------------
+HEL-SW3
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname HEL-SW3
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! SALES
+interface range fa0/1 - 3
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.102.4 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.102.1
+end
+write memory
+
+------------------------------------------------------------------------
+R-LUXOR
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R-LUXOR
+interface g0/0
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.14.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.34.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.44.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.54.1 255.255.255.0
+ ip helper-address 192.168.70.10
+exit
+interface g0/0.80
+ encapsulation dot1Q 80
+ ip address 192.168.84.1 255.255.255.0
+exit
+interface g0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.103.1 255.255.255.0
+exit
+interface s0/0/0
+ ip address 10.0.0.18 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.0.0.17
+end
+write memory
+
+------------------------------------------------------------------------
+LUX-SW1
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname LUX-SW1
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! RND
+interface range fa0/1 - 16
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+exit
+! ACCT
+interface fa0/21
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+exit
+! trunks: router (Fa0/24) + the other 2 switches
+interface range fa0/24 , gi0/1 - 2
+ switchport mode trunk
+exit
+! SW1 is the STP root (it sits next to the router)
+spanning-tree vlan 10,30,40,50,80,99 priority 4096
+interface vlan 99
+ ip address 192.168.103.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.103.1
+end
+write memory
+
+------------------------------------------------------------------------
+LUX-SW2
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname LUX-SW2
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! ENG
+interface range fa0/1 - 4
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+exit
+! printer
+interface fa0/23
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+! SW2 is the backup root
+spanning-tree vlan 10,30,40,50,80,99 priority 8192
+interface vlan 99
+ ip address 192.168.103.3 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.103.1
+end
+write memory
+
+------------------------------------------------------------------------
+LUX-SW3
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname LUX-SW3
+vlan 10
+ name R&D
+vlan 30
+ name SALES_MARKETING
+vlan 40
+ name ENGINEERING
+vlan 50
+ name ACCOUNTING
+vlan 80
+ name PRINTERS
+vlan 99
+ name MANAGEMENT
+exit
+! SALES
+interface fa0/1
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+exit
+! trunks: the other 2 switches
+interface range gi0/1 - 2
+ switchport mode trunk
+exit
+interface vlan 99
+ ip address 192.168.103.4 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.103.1
+end
+write memory
+
+------------------------------------------------------------------------
+DHCP-SRV > Services > DHCP: add one pool per branch department (fill the fields, click Add)
+------------------------------------------------------------------------
+  Pool name        Default gateway   DNS server      Start IP          Mask            Max users
+  TANTA_RND        192.168.11.1      192.168.70.11   192.168.11.100    255.255.255.0   100
+  TANTA_SUPPORT    192.168.21.1      192.168.70.11   192.168.21.100    255.255.255.0   100
+  TANTA_SALES      192.168.31.1      192.168.70.11   192.168.31.100    255.255.255.0   100
+  MANSOURA_RND     192.168.12.1      192.168.70.11   192.168.12.100    255.255.255.0   100
+  MANSOURA_SALES   192.168.32.1      192.168.70.11   192.168.32.100    255.255.255.0   100
+  MANSOURA_ENG     192.168.42.1      192.168.70.11   192.168.42.100    255.255.255.0   100
+  MANSOURA_ACCT    192.168.52.1      192.168.70.11   192.168.52.100    255.255.255.0   100
+  HELWAN_RND       192.168.13.1      192.168.70.11   192.168.13.100    255.255.255.0   100
+  HELWAN_SALES     192.168.33.1      192.168.70.11   192.168.33.100    255.255.255.0   100
+  HELWAN_ENG       192.168.43.1      192.168.70.11   192.168.43.100    255.255.255.0   100
+  HELWAN_ACCT      192.168.53.1      192.168.70.11   192.168.53.100    255.255.255.0   100
+  LUXOR_RND        192.168.14.1      192.168.70.11   192.168.14.100    255.255.255.0   100
+  LUXOR_SALES      192.168.34.1      192.168.70.11   192.168.34.100    255.255.255.0   100
+  LUXOR_ENG        192.168.44.1      192.168.70.11   192.168.44.100    255.255.255.0   100
+  LUXOR_ACCT       192.168.54.1      192.168.70.11   192.168.54.100    255.255.255.0   100
+
+------------------------------------------------------------------------
+Clicks (no CLI)
+------------------------------------------------------------------------
+- All branch PCs: Desktop > IP Configuration > DHCP
+- Tanta printer: 192.168.81.10 / 255.255.255.0, gateway 192.168.81.1
+- Mansoura printer: 192.168.82.10 / 255.255.255.0, gateway 192.168.82.1
+- Helwan printer: 192.168.83.10 / 255.255.255.0, gateway 192.168.83.1
+- Luxor printer: 192.168.84.10 / 255.255.255.0, gateway 192.168.84.1
+
+========================================================================
+PART 4 - SERVER SERVICES (all in the Services tab)
+========================================================================
+- DNS-SRV > DNS: www.abc.local and mail.abc.local are done. Add (type A Record):
+    ftp.abc.local   = 192.168.70.13
+    sales.abc.local = 192.168.70.12   (the web sales application)
+- WEB-SRV > HTTP > edit index.html, replace everything with:
+    <html><body><h1>ABC Associates Ltd</h1><h2>Sales Application</h2>
+    <p>Internal web sales system - Cairo data center (WEB-SRV 192.168.70.12)</p>
+    <p>Orders | Customers | Reports</p></body></html>
+- MAIL-SRV > EMAIL: domain abc.local is done, only "admin" exists. Add users:
+    sales1 / Sales@12345    support1 / Support@12345
+  Then on 2 PCs: Desktop > Email > Your Name, Email sales1@abc.local (and support1@abc.local on the other),
+  Incoming + Outgoing server mail.abc.local, user + password > Save > send a test mail between them.
+- FILE-SRV > FTP: keep fileuser / File@12345 (Word + Excel files go here), cisco/cisco removed in Part 1.
+- AAA-SRV > AAA: Service On. Network Configuration: Client Name R-CAIRO, Client IP 192.168.70.1,
+  Secret radius123, Server Type Radius > Add.  User Setup: itadmin / Admin@12345 > Add.
+  (the R-CAIRO side of AAA is in Part 6, after SSH, so nobody gets locked out)
+
+========================================================================
+PART 5 - FIREWALL + INTERNET + REMOTE STAFF
+========================================================================
+Links: R-CAIRO G0/0 172.16.0.1/30 <-> FW-CAIRO G1/2 (inside) 172.16.0.2/30
+       FW-CAIRO G1/1 (outside) 203.0.113.2/29 <-> ISP G0/0 203.0.113.1/29   (203.0.113.3 = public address of the web app)
+       ISP G0/1 198.51.100.1/24 <-> ISP-SW: INTERNET-WEB 198.51.100.10, REMOTE-LAPTOP 198.51.100.20
+
+------------------------------------------------------------------------
+R-CAIRO
+------------------------------------------------------------------------
+enable
+configure terminal
+interface g0/0
+ description to FW-CAIRO
+ ip address 172.16.0.1 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 172.16.0.2
+end
+write memory
+
+------------------------------------------------------------------------
+FW-CAIRO (enable password is empty at first: type enable, press Enter)
+------------------------------------------------------------------------
+enable
+
+configure terminal
+hostname FW-CAIRO
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 172.16.0.2 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 203.0.113.2 255.255.255.248
+ no shutdown
+exit
+route outside 0.0.0.0 0.0.0.0 203.0.113.1
+route inside 192.168.0.0 255.255.0.0 172.16.0.1
+route inside 10.0.0.0 255.255.255.0 172.16.0.1
+! all inside users go out with the firewall address (PAT)
+object network INSIDE-NET
+ subnet 192.168.0.0 255.255.0.0
+ nat (inside,outside) dynamic interface
+exit
+! remote staff reach only the web sales application
+object network WEB-SRV
+ host 192.168.70.12
+ nat (inside,outside) static 203.0.113.3
+exit
+access-list OUTSIDE-IN extended permit tcp any host 192.168.70.12 eq www
+access-group OUTSIDE-IN in interface outside
+! let ping replies come back in
+policy-map global_policy
+ class inspection_default
+  inspect icmp
+exit
+exit
+enable password Admin@12345
+end
+write memory
+
+------------------------------------------------------------------------
+ISP
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname ISP
+interface g0/0
+ ip address 203.0.113.1 255.255.255.248
+ no shutdown
+exit
+interface g0/1
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+end
+write memory
+
+------------------------------------------------------------------------
+Clicks (no CLI)
+------------------------------------------------------------------------
+- INTERNET-WEB: 198.51.100.10 / 255.255.255.0, gateway 198.51.100.1
+- REMOTE-LAPTOP: 198.51.100.20 / 255.255.255.0, gateway 198.51.100.1
+
+========================================================================
+PART 6 - SSH ON EVERY ROUTER/SWITCH + CAIRO ACLs
+========================================================================
+
+------------------------------------------------------------------------
+SSH block: paste on EVERY router and switch (not ISP), after its hostname is set
+------------------------------------------------------------------------
+! ACL 10 = only the IT/management VLAN (192.168.199.0) may log in remotely
+enable
+configure terminal
+enable secret Admin@12345
+ip domain-name abc.local
+username admin secret Admin@12345
+crypto key generate rsa
+1024
+ip ssh version 2
+access-list 10 permit 192.168.199.0 0.0.0.255
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+exit
+line vty 5 15
+ login local
+ transport input ssh
+ access-class 10 in
+end
+write memory
+! On routers "line vty 5 15" can say "% Invalid input": ignore it.
+! On CAI-F3 skip the 2 lines "crypto key generate rsa" + "1024" (it already has keys).
+! R-CAIRO: after this block, also do the AAA block below.
+
+------------------------------------------------------------------------
+R-CAIRO: AAA login (do this after the SSH block above)
+------------------------------------------------------------------------
+! after this, R-CAIRO asks for a username: itadmin (AAA server) or admin (local, if the server is down)
+enable
+configure terminal
+username admin secret Admin@12345
+aaa new-model
+radius-server host 192.168.70.15 key radius123
+aaa authentication login default group radius local
+end
+write memory
+
+------------------------------------------------------------------------
+R-CAIRO: ACL 2 PROTECT-ACCT (Accounting is sensitive: only servers + IT can start traffic to it)
+------------------------------------------------------------------------
+enable
+configure terminal
+ip access-list extended PROTECT-ACCT
+ remark only servers and IT can open connections to Cairo Accounting
+ permit ip 192.168.70.0 0.0.0.255 any
+ permit ip 192.168.199.0 0.0.0.255 any
+ permit tcp any any established
+ permit icmp any any echo-reply
+ deny ip any any
+exit
+interface g0/1.50
+ ip access-group PROTECT-ACCT out
+end
+write memory
+
+------------------------------------------------------------------------
+R-CAIRO: ACL 3 PROTECT-SERVERS (users reach only the service each server offers)
+------------------------------------------------------------------------
+enable
+configure terminal
+ip access-list extended PROTECT-SERVERS
+ remark users reach only the service each server offers
+ permit udp any host 192.168.70.10 eq 67
+ permit udp any host 192.168.70.11 eq 53
+ permit tcp any host 192.168.70.12 eq 80
+ permit tcp any host 192.168.70.13
+ permit tcp any host 192.168.70.14 eq 25
+ permit tcp any host 192.168.70.14 eq 110
+ permit udp any host 192.168.70.15 eq 1645
+ permit udp any host 192.168.70.15 eq 1812
+ permit icmp any 192.168.70.0 0.0.0.255
+ permit ip 192.168.199.0 0.0.0.255 any
+ deny ip any any
+exit
+interface g0/1.70
+ ip access-group PROTECT-SERVERS out
+end
+write memory
+
+For the report, the reason for each ACL:
+  ACL 10: only IT (management VLAN) can manage devices remotely, over SSH, nobody else.
+  PROTECT-ACCT: Accounting holds financial data, other departments cannot open connections to it.
+  PROTECT-SERVERS: users can only use the service each server offers (DHCP, DNS, web, FTP, mail, AAA), nothing else.
+  Firewall OUTSIDE-IN: from the Internet only the web sales app (port 80) is reachable.
+
+========================================================================
+PART 7 - FINAL END-TO-END TESTS (take a screenshot of each one for the report)
+========================================================================
+Switches:  show vlan brief | show interfaces trunk | show spanning-tree  (root: CORE-1 in Cairo, ALX-F1 / SW1 in the branches)
+Routers:   show ip route  (every router reaches every LAN) | show ip interface brief
+DHCP:      1 PC per VLAN per site > Desktop > IP Configuration > DHCP > it gets an address from its own subnet
+Ping:      PC > its gateway | PC > 192.168.70.10 | Cairo PC <> each branch PC | branch <> branch
+DNS/web:   PC > Command Prompt > nslookup www.abc.local | Web Browser > http://www.abc.local
+Email:     send sales1 > support1 and receive it
+FTP:       Command Prompt > ftp 192.168.70.13 > login fileuser
+SSH:       IT-ADMIN > ssh -l admin 192.168.199.4 works | the same from a normal PC is refused (ACL 10)
+ACLs:      Sales PC > ping a Cairo Accounting PC = fails | Accounting PC > ping a Sales PC = works
+           a PC > telnet/browse to 192.168.70.10 (DHCP server) = blocked, browse www.abc.local = works
+Internet:  Cairo PC > ping 198.51.100.10 + browse http://198.51.100.10 = works (through the firewall)
+Remote:    REMOTE-LAPTOP > Web Browser > http://203.0.113.3 = the sales app page | ping 192.168.70.12 = fails
+Redundancy: shut CORE-1 Fa0/3 (or the Gi0/1 of CAI-F1) > Floor 1 still works through CORE-2 > no shutdown again

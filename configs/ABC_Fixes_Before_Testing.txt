@@ -1,0 +1,129 @@
+ABC NETWORK - FIXES BEFORE TESTING
+Checked against ABC_Network_1.pkt (Dec 12). Most of the configs are in. These are the
+things still missing, and the report assumes they're done. Paste each block into that
+device's CLI. Then run the 9 tests in section 5 of the report and take the screenshots.
+
+========================================================================
+1) ROUTING  (right now Alexandria can only reach the servers)
+========================================================================
+R-ALEX
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.0.0.1
+end
+write memory
+
+R-CAIRO
+enable
+configure terminal
+ip route 192.168.80.0 255.255.255.0 10.0.0.2
+ip route 192.168.99.0 255.255.255.0 10.0.0.2
+end
+write memory
+
+========================================================================
+2) CAIRO SWITCHES
+========================================================================
+CORE-1 (still called "Switch")
+enable
+configure terminal
+hostname CORE-1
+end
+write memory
+
+CORE-2 (still called "Switch")
+enable
+configure terminal
+hostname CORE-2
+end
+write memory
+
+CAI-F1 (name, IT-ADMIN port to the management VLAN, close unused ports)
+enable
+configure terminal
+hostname CAI-F1
+interface fa0/22
+ switchport access vlan 99
+interface range fa0/18 - 21 , fa0/24
+ shutdown
+end
+write memory
+
+CAI-F2
+enable
+configure terminal
+hostname CAI-F2
+interface range fa0/18 - 22 , fa0/24
+ shutdown
+end
+write memory
+
+CAI-F3 (no default gateway yet)
+enable
+configure terminal
+ip default-gateway 192.168.199.1
+end
+write memory
+
+CAI-ADM1 (video unit port is still in VLAN 1, uplinks not set to trunk)
+enable
+configure terminal
+interface fa0/23
+ switchport mode access
+ switchport access vlan 60
+interface range gi0/1 - 2
+ switchport mode trunk
+end
+write memory
+
+========================================================================
+3) END DEVICES  (Desktop > IP Configuration)
+========================================================================
+Set to DHCP (they are on Static with no address):
+  CAI-ADM-ENG-PC16, CAI-ADM-ENG-PC17, CAI-ADM-ENG-PC18, CAI-ADM-ENG-PC19,
+  CAI-ADM-ENG-PC20, MAN-RND-PC, MAN-ENG-PC6, LUX-ACCT-PC
+
+Static (mask 255.255.255.0, DNS 192.168.70.11):
+  IT-ADMIN          192.168.199.50   gateway 192.168.199.1
+  CAI-ADM-VC-UNIT   192.168.160.10   gateway 192.168.160.1
+  CAI-F3-PRINTER    192.168.180.12   gateway 192.168.180.1
+  CAI-ADM-PRINTER   192.168.180.13   gateway 192.168.180.1
+  TAN-PRINTER       192.168.81.10    gateway 192.168.81.1
+  MAN-PRINTER       192.168.82.10    gateway 192.168.82.1
+  HEL-PRINTER       192.168.83.10    gateway 192.168.83.1
+  LUX-PRINTER       192.168.84.10    gateway 192.168.84.1
+
+Missing PC (the brief says Mansoura has 3 Sales staff, the file has 2):
+  Add a PC-PT, name it MAN-SALES-PC3, connect it to MAN-SW3 Fa0/3 with a
+  straight-through cable, set it to DHCP. (Fa0/3 is already in VLAN 30.)
+
+========================================================================
+4) SERVERS
+========================================================================
+WEB-SRV > Services > HTTP > index.html > edit, replace everything with:
+  <html><body><h1>ABC Associates Ltd - Sales Application</h1>
+  <p>Product catalogue and customer orders (prototype)</p></body></html>
+  (the report calls this server the sales application, right now it shows the default page)
+
+MAIL-SRV > Services > EMAIL: add users  sales1 / Sales@12345  and  support1 / Support@12345
+  then set up the e-mail client on one Sales PC and one Support PC (needed for test T9)
+
+FILE-SRV > Services > FTP: delete the default user cisco / cisco
+
+DHCP-SRV > Services > DHCP: pool CAIRO_ACCOUNTING, set Maximum Users to 100 (it runs to .255)
+
+Only if the FTP part of test T9 fails ("dir" hangs), on R-CAIRO:
+enable
+configure terminal
+ip access-list extended PROTECT-SERVERS
+ no deny ip any any
+ permit tcp any host 192.168.70.13
+ deny ip any any
+end
+write memory
+
+========================================================================
+5) OPTIONAL
+========================================================================
+SSH is only on R-CAIRO and CAI-F3. For the other routers and switches, paste the
+SSH block from Part 6 of ABC_Remaining_Configs.txt (skip R-CAIRO, it's done).

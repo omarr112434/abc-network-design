@@ -10,16 +10,17 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 |---|---|
 | `ABC_Network.pkt` | The **one master** Packet Tracer file. Only one copy, always this name. |
 | `CABLES.md` | Every cable and the exact port at each end. Use these port names in your configs. |
-| `configs/` | One `.txt` file per device with its commands, e.g. `configs/R-CAIRO.txt`. Backup of the configs. |
+| `configs/` | The configs: `ABC_Remaining_Configs.txt` (all device commands) and `ABC_Fixes_Before_Testing.txt` (what is still missing in the file). |
+| `report/` | The final report as PDF and Word. Add the test screenshots in the Word file, then save it as PDF. |
 | `Readme2.txt` | Mohamed's notes on the configs done so far and what is left. |
 
 ## Progress
 
-- [x] Topology: 226 devices placed and named, serial modules added, 239 cables connected (Omar)
-- [ ] Device configs (routers, switches, firewall): in progress (Mohamed: Alexandria, Cairo cores, Floors 1-2, data center). See `Readme2.txt`
-- [ ] Server services (DHCP, DNS, web, mail, FTP, AAA)
-- [ ] Tests and screenshots
-- [ ] Final report (written in Google Docs, not here)
+- [x] Topology: 290 devices placed and named, serial modules added, 303 cables connected (Omar). One Mansoura Sales PC is still missing (MAN-SW3 Fa0/3).
+- [x] Device configs: all six sites have VLANs, trunks, STP, router-on-a-stick, static routes, ACLs and the firewall. A few fixes are left, see `configs/ABC_Fixes_Before_Testing.txt`.
+- [x] Server services: DHCP (24 pools), DNS, FTP, mail, RADIUS. The web page and two mail users are still to do (in the fixes file).
+- [ ] Tests and screenshots: the 9 tests are listed in section 5 of the report.
+- [ ] Final report: draft done in `report/`. Add the screenshots, then export to PDF.
 
 ## Rules
 
@@ -44,7 +45,7 @@ Team: Omar Hany, Mohamed Ahmed, Mohamed Ashraf.
 - **Middle:** the data center (Server LAN, Floor 1) on the left, R-CAIRO (WAN hub) + CORE-1/CORE-2 + firewall in the centre, the simulated Internet on the right.
 - **Bottom left:** Cairo main building, one switch per floor (CAI-F1, CAI-F2, CAI-F3). Only **R&D + Sales** sit here, as the brief says.
 - **Bottom right:** Cairo administration building, 3 switches (CAI-ADM1, CAI-ADM2, CAI-ADM3): **Customer Support 30, Engineering 20, Accounting 10** + the video-conference unit.
-- **PCs:** Cairo (110) and Alexandria (48) have one PC per employee, numbered per department (e.g. `CAI-ADM-ENG-PC7`). The exact switch port of every PC is in `CABLES.md`. Tanta, Mansoura, Helwan and Luxor still have one PC per department until Dr. Dina confirms which way she wants it.
+- **PCs:** every site has one PC per employee, numbered per department (e.g. `CAI-ADM-ENG-PC7`, `TAN-RND-PC3`). The exact switch port of every PC is in `CABLES.md`.
 - **IT-ADMIN** (CAI-F1 Fa0/22) is the management PC for SSH and the ACL tests.
 - **To see which port a cable uses:** hover the mouse over the cable end, or turn on *Options → Preferences → Always Show Port Labels in Logical Workspace*. The full list is in `CABLES.md`.
 

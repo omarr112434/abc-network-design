@@ -1,4 +1,4 @@
-# Cable list (239 links)
+# Cable list (303 links)
 
 Every cable in `ABC_Network.pkt` and the exact port at each end.
 Use these port names when you write the configs. Do not move a cable without telling the group.
@@ -226,58 +226,122 @@ Use these port names when you write the configs. Do not move a cable without tel
 | 202 | TAN-SW1 | GigabitEthernet0/2 | TAN-SW3 | GigabitEthernet0/1 | Copper cross-over |
 | 203 | TAN-SW2 | GigabitEthernet0/2 | TAN-SW3 | GigabitEthernet0/2 | Copper cross-over |
 | 204 | TAN-RND-PC | FastEthernet0 | TAN-SW1 | FastEthernet0/1 | Copper straight-through |
-| 205 | TAN-SUPPORT-PC | FastEthernet0 | TAN-SW2 | FastEthernet0/1 | Copper straight-through |
-| 206 | TAN-PRINTER | FastEthernet0 | TAN-SW2 | FastEthernet0/23 | Copper straight-through |
-| 207 | TAN-SALES-PC | FastEthernet0 | TAN-SW3 | FastEthernet0/1 | Copper straight-through |
+| 205 | TAN-RND-PC2 | FastEthernet0 | TAN-SW1 | FastEthernet0/2 | Copper straight-through |
+| 206 | TAN-RND-PC3 | FastEthernet0 | TAN-SW1 | FastEthernet0/3 | Copper straight-through |
+| 207 | TAN-RND-PC4 | FastEthernet0 | TAN-SW1 | FastEthernet0/4 | Copper straight-through |
+| 208 | TAN-RND-PC5 | FastEthernet0 | TAN-SW1 | FastEthernet0/5 | Copper straight-through |
+| 209 | TAN-RND-PC6 | FastEthernet0 | TAN-SW1 | FastEthernet0/6 | Copper straight-through |
+| 210 | TAN-RND-PC7 | FastEthernet0 | TAN-SW1 | FastEthernet0/7 | Copper straight-through |
+| 211 | TAN-RND-PC8 | FastEthernet0 | TAN-SW1 | FastEthernet0/8 | Copper straight-through |
+| 212 | TAN-SUPPORT-PC | FastEthernet0 | TAN-SW2 | FastEthernet0/1 | Copper straight-through |
+| 213 | TAN-SUPPORT-PC2 | FastEthernet0 | TAN-SW2 | FastEthernet0/2 | Copper straight-through |
+| 214 | TAN-PRINTER | FastEthernet0 | TAN-SW2 | FastEthernet0/23 | Copper straight-through |
+| 215 | TAN-SALES-PC | FastEthernet0 | TAN-SW3 | FastEthernet0/1 | Copper straight-through |
+| 216 | TAN-SALES-PC2 | FastEthernet0 | TAN-SW3 | FastEthernet0/2 | Copper straight-through |
 
 ## Mansoura
 
 | # | Device A | Port A | Device B | Port B | Cable |
 |---|---|---|---|---|---|
-| 208 | MAN-SW1 | GigabitEthernet0/1 | MAN-SW2 | GigabitEthernet0/1 | Copper cross-over |
-| 209 | MAN-SW1 | GigabitEthernet0/2 | MAN-SW3 | GigabitEthernet0/1 | Copper cross-over |
-| 210 | MAN-SW2 | GigabitEthernet0/2 | MAN-SW3 | GigabitEthernet0/2 | Copper cross-over |
-| 211 | R-MANSOURA | GigabitEthernet0/0 | MAN-SW1 | FastEthernet0/24 | Copper straight-through |
-| 212 | MAN-RND-PC | FastEthernet0 | MAN-SW1 | FastEthernet0/1 | Copper straight-through |
-| 213 | MAN-ACCT-PC | FastEthernet0 | MAN-SW1 | FastEthernet0/13 | Copper straight-through |
-| 214 | MAN-ENG-PC | FastEthernet0 | MAN-SW2 | FastEthernet0/1 | Copper straight-through |
-| 215 | MAN-PRINTER | FastEthernet0 | MAN-SW2 | FastEthernet0/23 | Copper straight-through |
-| 216 | MAN-SALES-PC | FastEthernet0 | MAN-SW3 | FastEthernet0/1 | Copper straight-through |
+| 217 | MAN-SW1 | GigabitEthernet0/1 | MAN-SW2 | GigabitEthernet0/1 | Copper cross-over |
+| 218 | MAN-SW1 | GigabitEthernet0/2 | MAN-SW3 | GigabitEthernet0/1 | Copper cross-over |
+| 219 | MAN-SW2 | GigabitEthernet0/2 | MAN-SW3 | GigabitEthernet0/2 | Copper cross-over |
+| 220 | R-MANSOURA | GigabitEthernet0/0 | MAN-SW1 | FastEthernet0/24 | Copper straight-through |
+| 221 | MAN-RND-PC | FastEthernet0 | MAN-SW1 | FastEthernet0/1 | Copper straight-through |
+| 222 | MAN-RND-PC2 | FastEthernet0 | MAN-SW1 | FastEthernet0/2 | Copper straight-through |
+| 223 | MAN-RND-PC3 | FastEthernet0 | MAN-SW1 | FastEthernet0/3 | Copper straight-through |
+| 224 | MAN-RND-PC4 | FastEthernet0 | MAN-SW1 | FastEthernet0/4 | Copper straight-through |
+| 225 | MAN-RND-PC5 | FastEthernet0 | MAN-SW1 | FastEthernet0/5 | Copper straight-through |
+| 226 | MAN-RND-PC6 | FastEthernet0 | MAN-SW1 | FastEthernet0/6 | Copper straight-through |
+| 227 | MAN-RND-PC7 | FastEthernet0 | MAN-SW1 | FastEthernet0/7 | Copper straight-through |
+| 228 | MAN-RND-PC8 | FastEthernet0 | MAN-SW1 | FastEthernet0/8 | Copper straight-through |
+| 229 | MAN-ACCT-PC | FastEthernet0 | MAN-SW1 | FastEthernet0/13 | Copper straight-through |
+| 230 | MAN-ENG-PC | FastEthernet0 | MAN-SW2 | FastEthernet0/1 | Copper straight-through |
+| 231 | MAN-ENG-PC3 | FastEthernet0 | MAN-SW2 | FastEthernet0/2 | Copper straight-through |
+| 232 | MAN-ENG-PC5 | FastEthernet0 | MAN-SW2 | FastEthernet0/3 | Copper straight-through |
+| 233 | MAN-ENG-PC2 | FastEthernet0 | MAN-SW2 | FastEthernet0/4 | Copper straight-through |
+| 234 | MAN-ENG-PC4 | FastEthernet0 | MAN-SW2 | FastEthernet0/5 | Copper straight-through |
+| 235 | MAN-ENG-PC6 | FastEthernet0 | MAN-SW2 | FastEthernet0/6 | Copper straight-through |
+| 236 | MAN-PRINTER | FastEthernet0 | MAN-SW2 | FastEthernet0/23 | Copper straight-through |
+| 237 | MAN-SALES-PC | FastEthernet0 | MAN-SW3 | FastEthernet0/1 | Copper straight-through |
+| 238 | MAN-SALES-PC2 | FastEthernet0 | MAN-SW3 | FastEthernet0/2 | Copper straight-through |
 
 ## Helwan
 
 | # | Device A | Port A | Device B | Port B | Cable |
 |---|---|---|---|---|---|
-| 217 | HEL-SW1 | GigabitEthernet0/1 | HEL-SW2 | GigabitEthernet0/1 | Copper cross-over |
-| 218 | HEL-SW1 | GigabitEthernet0/2 | HEL-SW3 | GigabitEthernet0/1 | Copper cross-over |
-| 219 | HEL-SW2 | GigabitEthernet0/2 | HEL-SW3 | GigabitEthernet0/2 | Copper cross-over |
-| 220 | R-HELWAN | GigabitEthernet0/0 | HEL-SW1 | FastEthernet0/24 | Copper straight-through |
-| 221 | HEL-RND-PC | FastEthernet0 | HEL-SW1 | FastEthernet0/1 | Copper straight-through |
-| 222 | HEL-ACCT-PC | FastEthernet0 | HEL-SW1 | FastEthernet0/19 | Copper straight-through |
-| 223 | HEL-ENG-PC | FastEthernet0 | HEL-SW2 | FastEthernet0/1 | Copper straight-through |
-| 224 | HEL-PRINTER | FastEthernet0 | HEL-SW2 | FastEthernet0/23 | Copper straight-through |
-| 225 | HEL-SALES-PC | FastEthernet0 | HEL-SW3 | FastEthernet0/1 | Copper straight-through |
+| 239 | HEL-SW1 | GigabitEthernet0/1 | HEL-SW2 | GigabitEthernet0/1 | Copper cross-over |
+| 240 | HEL-SW1 | GigabitEthernet0/2 | HEL-SW3 | GigabitEthernet0/1 | Copper cross-over |
+| 241 | HEL-SW2 | GigabitEthernet0/2 | HEL-SW3 | GigabitEthernet0/2 | Copper cross-over |
+| 242 | R-HELWAN | GigabitEthernet0/0 | HEL-SW1 | FastEthernet0/24 | Copper straight-through |
+| 243 | HEL-RND-PC | FastEthernet0 | HEL-SW1 | FastEthernet0/1 | Copper straight-through |
+| 244 | HEL-RND-PC2 | FastEthernet0 | HEL-SW1 | FastEthernet0/2 | Copper straight-through |
+| 245 | HEL-RND-PC3 | FastEthernet0 | HEL-SW1 | FastEthernet0/3 | Copper straight-through |
+| 246 | HEL-RND-PC7 | FastEthernet0 | HEL-SW1 | FastEthernet0/4 | Copper straight-through |
+| 247 | HEL-RND-PC6 | FastEthernet0 | HEL-SW1 | FastEthernet0/5 | Copper straight-through |
+| 248 | HEL-RND-PC5 | FastEthernet0 | HEL-SW1 | FastEthernet0/6 | Copper straight-through |
+| 249 | HEL-RND-PC4 | FastEthernet0 | HEL-SW1 | FastEthernet0/7 | Copper straight-through |
+| 250 | HEL-RND-PC11 | FastEthernet0 | HEL-SW1 | FastEthernet0/8 | Copper straight-through |
+| 251 | HEL-RND-PC10 | FastEthernet0 | HEL-SW1 | FastEthernet0/9 | Copper straight-through |
+| 252 | HEL-RND-PC9 | FastEthernet0 | HEL-SW1 | FastEthernet0/10 | Copper straight-through |
+| 253 | HEL-RND-PC8 | FastEthernet0 | HEL-SW1 | FastEthernet0/11 | Copper straight-through |
+| 254 | HEL-RND-PC14 | FastEthernet0 | HEL-SW1 | FastEthernet0/12 | Copper straight-through |
+| 255 | HEL-RND-PC13 | FastEthernet0 | HEL-SW1 | FastEthernet0/13 | Copper straight-through |
+| 256 | HEL-RND-PC12 | FastEthernet0 | HEL-SW1 | FastEthernet0/14 | Copper straight-through |
+| 257 | HEL-ACCT-PC | FastEthernet0 | HEL-SW1 | FastEthernet0/19 | Copper straight-through |
+| 258 | HEL-ENG-PC | FastEthernet0 | HEL-SW2 | FastEthernet0/1 | Copper straight-through |
+| 259 | PC58 | FastEthernet0 | HEL-SW2 | FastEthernet0/2 | Copper straight-through |
+| 260 | HEL-ENG-PC7 | FastEthernet0 | HEL-SW2 | FastEthernet0/3 | Copper straight-through |
+| 261 | HEL-ENG-PC2 | FastEthernet0 | HEL-SW2 | FastEthernet0/4 | Copper straight-through |
+| 262 | HEL-ENG-PC3 | FastEthernet0 | HEL-SW2 | FastEthernet0/5 | Copper straight-through |
+| 263 | HEL-ENG-PC5 | FastEthernet0 | HEL-SW2 | FastEthernet0/6 | Copper straight-through |
+| 264 | HEL-ENG-PC8 | FastEthernet0 | HEL-SW2 | FastEthernet0/7 | Copper straight-through |
+| 265 | HEL-ENG-PC4 | FastEthernet0 | HEL-SW2 | FastEthernet0/8 | Copper straight-through |
+| 266 | HEL-ENG-PC6 | FastEthernet0 | HEL-SW2 | FastEthernet0/9 | Copper straight-through |
+| 267 | HEL-ENG-PC9 | FastEthernet0 | HEL-SW2 | FastEthernet0/10 | Copper straight-through |
+| 268 | HEL-PRINTER | FastEthernet0 | HEL-SW2 | FastEthernet0/23 | Copper straight-through |
+| 269 | HEL-SALES-PC | FastEthernet0 | HEL-SW3 | FastEthernet0/1 | Copper straight-through |
+| 270 | HEL-SALES-PC2 | FastEthernet0 | HEL-SW3 | FastEthernet0/2 | Copper straight-through |
+| 271 | HEL-SALES-PC3 | FastEthernet0 | HEL-SW3 | FastEthernet0/3 | Copper straight-through |
 
 ## Luxor
 
 | # | Device A | Port A | Device B | Port B | Cable |
 |---|---|---|---|---|---|
-| 226 | LUX-SW1 | GigabitEthernet0/1 | LUX-SW2 | GigabitEthernet0/1 | Copper cross-over |
-| 227 | LUX-SW1 | GigabitEthernet0/2 | LUX-SW3 | GigabitEthernet0/1 | Copper cross-over |
-| 228 | LUX-SW2 | GigabitEthernet0/2 | LUX-SW3 | GigabitEthernet0/2 | Copper cross-over |
-| 229 | R-LUXOR | GigabitEthernet0/0 | LUX-SW1 | FastEthernet0/24 | Copper straight-through |
-| 230 | LUX-RND-PC | FastEthernet0 | LUX-SW1 | FastEthernet0/1 | Copper straight-through |
-| 231 | LUX-ACCT-PC | FastEthernet0 | LUX-SW1 | FastEthernet0/21 | Copper straight-through |
-| 232 | LUX-ENG-PC | FastEthernet0 | LUX-SW2 | FastEthernet0/1 | Copper straight-through |
-| 233 | LUX-PRINTER | FastEthernet0 | LUX-SW2 | FastEthernet0/23 | Copper straight-through |
-| 234 | LUX-SALES-PC | FastEthernet0 | LUX-SW3 | FastEthernet0/1 | Copper straight-through |
+| 272 | LUX-SW1 | GigabitEthernet0/1 | LUX-SW2 | GigabitEthernet0/1 | Copper cross-over |
+| 273 | LUX-SW1 | GigabitEthernet0/2 | LUX-SW3 | GigabitEthernet0/1 | Copper cross-over |
+| 274 | LUX-SW2 | GigabitEthernet0/2 | LUX-SW3 | GigabitEthernet0/2 | Copper cross-over |
+| 275 | R-LUXOR | GigabitEthernet0/0 | LUX-SW1 | FastEthernet0/24 | Copper straight-through |
+| 276 | LUX-RND-PC | FastEthernet0 | LUX-SW1 | FastEthernet0/1 | Copper straight-through |
+| 277 | LUX-RND-PC2 | FastEthernet0 | LUX-SW1 | FastEthernet0/2 | Copper straight-through |
+| 278 | LUX-RND-PC3 | FastEthernet0 | LUX-SW1 | FastEthernet0/3 | Copper straight-through |
+| 279 | LUX-RND-PC4 | FastEthernet0 | LUX-SW1 | FastEthernet0/4 | Copper straight-through |
+| 280 | LUX-RND-PC8 | FastEthernet0 | LUX-SW1 | FastEthernet0/5 | Copper straight-through |
+| 281 | LUX-RND-PC7 | FastEthernet0 | LUX-SW1 | FastEthernet0/6 | Copper straight-through |
+| 282 | LUX-RND-PC6 | FastEthernet0 | LUX-SW1 | FastEthernet0/7 | Copper straight-through |
+| 283 | LUX-RND-PC5 | FastEthernet0 | LUX-SW1 | FastEthernet0/8 | Copper straight-through |
+| 284 | LUX-RND-PC12 | FastEthernet0 | LUX-SW1 | FastEthernet0/9 | Copper straight-through |
+| 285 | LUX-RND-PC11 | FastEthernet0 | LUX-SW1 | FastEthernet0/10 | Copper straight-through |
+| 286 | LUX-RND-PC10 | FastEthernet0 | LUX-SW1 | FastEthernet0/11 | Copper straight-through |
+| 287 | LUX-RND-PC9 | FastEthernet0 | LUX-SW1 | FastEthernet0/12 | Copper straight-through |
+| 288 | LUX-RND-PC16 | FastEthernet0 | LUX-SW1 | FastEthernet0/13 | Copper straight-through |
+| 289 | LUX-RND-PC15 | FastEthernet0 | LUX-SW1 | FastEthernet0/14 | Copper straight-through |
+| 290 | LUX-RND-PC14 | FastEthernet0 | LUX-SW1 | FastEthernet0/15 | Copper straight-through |
+| 291 | LUX-RND-PC13 | FastEthernet0 | LUX-SW1 | FastEthernet0/16 | Copper straight-through |
+| 292 | LUX-ACCT-PC | FastEthernet0 | LUX-SW1 | FastEthernet0/21 | Copper straight-through |
+| 293 | LUX-ENG-PC | FastEthernet0 | LUX-SW2 | FastEthernet0/1 | Copper straight-through |
+| 294 | LUX-ENG-PC2 | FastEthernet0 | LUX-SW2 | FastEthernet0/2 | Copper straight-through |
+| 295 | LUX-ENG-PC4 | FastEthernet0 | LUX-SW2 | FastEthernet0/3 | Copper straight-through |
+| 296 | LUX-ENG-PC3 | FastEthernet0 | LUX-SW2 | FastEthernet0/4 | Copper straight-through |
+| 297 | LUX-PRINTER | FastEthernet0 | LUX-SW2 | FastEthernet0/23 | Copper straight-through |
+| 298 | LUX-SALES-PC | FastEthernet0 | LUX-SW3 | FastEthernet0/1 | Copper straight-through |
 
 ## Internet edge (simulated)
 
 | # | Device A | Port A | Device B | Port B | Cable |
 |---|---|---|---|---|---|
-| 235 | FW-CAIRO | GigabitEthernet1/1 | ISP | GigabitEthernet0/0 | Copper straight-through |
-| 236 | ISP | GigabitEthernet0/1 | ISP-SW | FastEthernet0/24 | Copper straight-through |
-| 237 | R-CAIRO | GigabitEthernet0/0 | FW-CAIRO | GigabitEthernet1/2 | Copper straight-through |
-| 238 | INTERNET-WEB | FastEthernet0 | ISP-SW | FastEthernet0/1 | Copper straight-through |
-| 239 | REMOTE-LAPTOP | FastEthernet0 | ISP-SW | FastEthernet0/2 | Copper straight-through |
+| 299 | FW-CAIRO | GigabitEthernet1/1 | ISP | GigabitEthernet0/0 | Copper straight-through |
+| 300 | ISP | GigabitEthernet0/1 | ISP-SW | FastEthernet0/24 | Copper straight-through |
+| 301 | R-CAIRO | GigabitEthernet0/0 | FW-CAIRO | GigabitEthernet1/2 | Copper straight-through |
+| 302 | INTERNET-WEB | FastEthernet0 | ISP-SW | FastEthernet0/1 | Copper straight-through |
+| 303 | REMOTE-LAPTOP | FastEthernet0 | ISP-SW | FastEthernet0/2 | Copper straight-through |
